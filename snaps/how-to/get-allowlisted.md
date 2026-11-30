@@ -8,7 +8,7 @@ sidebar_position: 9
 :::caution
 As of November 30th, MetaMask is pausing submissions of new Snaps from third-party developers.
 You can still install Snaps that are already available and keep using the ones you’ve already installed.
-We’ll share any updates [here](https://docs.metamask.com/snaps/how-to/get-allowlisted).
+We’ll share any updates in the [Snaps docs](https://docs.metamask.com/snaps/how-to/get-allowlisted).
 You may ask questions on the [Builder Hub](https://builder.metamask.com).
 :::
 
