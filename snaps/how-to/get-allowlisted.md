@@ -5,6 +5,13 @@ sidebar_position: 9
 
 # Get allowlisted
 
+:::caution
+As of November 30th, MetaMask is pausing submissions of new Snaps from third-party developers.
+You can still install Snaps that are already available and keep using the ones you’ve already installed.
+We’ll share any updates in the [Snaps docs](https://docs.metamask.com/snaps/how-to/get-allowlisted).
+You may ask questions on the [Builder Hub](https://builder.metamask.com).
+:::
+
 Once you have built your Snap, tested it, and published it to npm, you can make it available to MetaMask users.
 
 If your Snap only uses [open permissions](#open-permissions), anyone can install it on the MetaMask extension.
