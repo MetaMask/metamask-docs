@@ -19,7 +19,7 @@ Run `mm <command> --help` for command-specific validation rules.
 | `ALREADY_AUTHENTICATED` | Valid session already exists; run `mm logout` before signing in |
 | `COMING_SOON`           | Feature not yet available                                       |
 | `TOKEN_INVALID`         | Invalid CLI token, token pair, or project ID                    |
-| `TOKEN_REFRESH_FAILED`  | Failed to refresh token                                         |
+| `TOKEN_REFRESH_FAILED`  | Failed to refresh token; run `mm login` to sign in again        |
 | `PAIRING_TIMEOUT`       | Sign-in pairing timed out                                       |
 | `PAIRING_EXPIRED`       | Pairing session expired                                         |
 | `INVALID_OTP`           | Invalid one-time password                                       |
@@ -42,6 +42,7 @@ Run `mm <command> --help` for command-specific validation rules.
 | `INVALID_TYPED_DATA`          | EIP-712 payload is invalid                                                                                                                               |
 | `INVALID_TRANSACTION_PAYLOAD` | Transaction payload is invalid                                                                                                                           |
 | `CHAIN_ID_MISMATCH`           | Typed-data domain chain ID differs from `--chain-id`                                                                                                     |
+| `DECODE_FAILED`               | `mm decode` could not decode the payload. Pass `--payload` as hex-encoded EVM calldata with a `0x` prefix and at least 4 bytes                           |
 | `INVALID_MNEMONIC`            | Bring your own wallet mnemonic is invalid                                                                                                                |
 | `NOT_INITIALIZED`             | Project not initialized; run `mm init`                                                                                                                   |
 | `INVALID_LIMIT`               | Invalid `--limit` value; `mm tx history` accepts 1–50 and `mm token list search` accepts 1–500                                                           |
@@ -125,14 +126,22 @@ See [Approve requests](../approve-requests.md) for how to approve and retry.
 
 <!-- vale off -->
 
-| Code                   | Meaning                                                |
-| ---------------------- | ------------------------------------------------------ |
-| `ORDER_REJECTED`       | Order rejected by Hyperliquid                          |
-| `DEPOSIT_FAILED`       | Deposit to venue failed                                |
-| `INSUFFICIENT_BALANCE` | Venue sub-account has insufficient balance             |
-| `HYPERLIQUID_ERROR`    | Generic Hyperliquid error (often unfunded sub-account) |
-| `RATE_LIMITED`         | Hyperliquid HTTP 429 rate limit; retry after a delay   |
-| `POSITION_NOT_FOUND`   | Perpetuals position not found for the given symbol     |
+| Code                       | Meaning                                                                                                         |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ORDER_REJECTED`           | Order rejected by Hyperliquid. Also returned for `--margin cross` on an isolated-only market                    |
+| `REDUCE_ONLY_REJECTED`     | Hyperliquid rejected a `--reduce-only` order because it would increase the position. Check `mm perps positions` |
+| `DEPOSIT_FAILED`           | Deposit to venue failed                                                                                         |
+| `INSUFFICIENT_BALANCE`     | Venue sub-account has insufficient balance                                                                      |
+| `HYPERLIQUID_ERROR`        | Generic Hyperliquid error (often unfunded sub-account)                                                          |
+| `RATE_LIMITED`             | Hyperliquid HTTP 429 rate limit; retry after a delay                                                            |
+| `POSITION_NOT_FOUND`       | Perpetuals position not found for the given symbol                                                              |
+| `INVALID_TIF`              | Invalid `--tif` combination. `gtc` and `alo` require `--type limit` and `--limit-px`                            |
+| `INVALID_MARGIN_MODE`      | `--margin` is not `cross` or `isolated`                                                                         |
+| `INVALID_DURATION`         | `mm perps twap --minutes` is not a whole number from 5 to 1440                                                  |
+| `INVALID_TWAP_ID`          | `mm perps twap cancel --twap-id` is not a positive integer                                                      |
+| `TWAP_ORDER_FAILED`        | Hyperliquid rejected the TWAP order                                                                             |
+| `TWAP_CANCEL_FAILED`       | Hyperliquid could not cancel the TWAP order                                                                     |
+| `ALREADY_SET_ACCOUNT_MODE` | The Hyperliquid account is already in the requested account abstraction mode                                    |
 
 The CLI provides actionable hints for common failures — for example, minimum amounts for deposits
 and withdrawals, the $10 notional floor for orders, funding shortfalls (deposit or
