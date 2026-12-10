@@ -39,6 +39,8 @@ ignorePatterns:
   - pattern: '^https://docs.arbitrum.io'
   - pattern: '^https://nodefleet.org'
   - pattern: '^https://bwarelabs.com'
+  # solana.com uses Vercel bot protection and returns 429 challenges to automated checkers.
+  - pattern: '^https://solana\.com'
 aliveStatusCodes:
   - 200
   - 206
