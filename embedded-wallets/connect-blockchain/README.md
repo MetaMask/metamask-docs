@@ -26,7 +26,7 @@ The SDKs are now branded as Web3Auth by MetaMask, Embedded Wallet SDKs. Package 
 
 The Embedded Wallets Web SDK (`@web3auth/modal`) from v11 onward does not need any additional setup on the code side for blockchain connections. All of it is handled on the dashboard. We can use any chain from the extensive list of predefined chains and add more if we need.
 
-![Chains on Dashboard](https://i.ibb.co/4nCD2GTJ/chains.gif)
+![Chains on Dashboard](/img/embedded-wallets/dev-dashboard/chains.gif)
 
 ## Reference guides for blockchain connections
 
