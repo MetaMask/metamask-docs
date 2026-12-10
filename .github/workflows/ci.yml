@@ -174,7 +174,9 @@ jobs:
 
   linkCheck:
     name: Link Checking
-    runs-on: ubuntu-latest
+    # Pinned: the shared docs-link-check action only applies its Chrome sandbox fix on exactly
+    # Ubuntu 24.04, and linkspector's headless Chrome fails on newer runners such as ubuntu-26.04.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - name: Use Node.js
