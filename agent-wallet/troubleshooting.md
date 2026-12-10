@@ -50,6 +50,9 @@ commands.
 
 ### `AUTH_FAILED`, `TOKEN_INVALID`, or `TOKEN_REFRESH_FAILED`
 
+Your session is missing, invalid, or could not be refreshed.
+`TOKEN_REFRESH_FAILED` can also mean the auth server returned an error while refreshing your
+session; `mm doctor` and `mm auth status` report the same hint.
 Sign in again:
 
 ```bash
@@ -76,10 +79,10 @@ QR sign-in (`mm login qr`) timed out or was cancelled in MetaMask Mobile.
 1. Run `mm login qr` again.
 2. Scan the new QR code with MetaMask Mobile and approve promptly.
 
-### `PAIRING_EXPIRED`, `INVALID_OTP`, or terminal timed out during browser sign-in
+### `PAIRING_EXPIRED` or terminal timed out during browser sign-in
 
 Browser sign-in opens the dashboard, then expects a CLI token pasted into the terminal.
-If you take too long, the terminal may time out or return `PAIRING_EXPIRED` or `INVALID_OTP`.
+If you take too long, the terminal may time out or return `PAIRING_EXPIRED`.
 
 1. Run `mm login browser` again.
 2. Complete Google or email sign-in in the browser and click **Authorize**.
@@ -88,6 +91,8 @@ If you take too long, the terminal may time out or return `PAIRING_EXPIRED` or `
 Do not paste the email verification OTP (used only during email sign-in in the browser) into the
 terminal.
 The terminal expects the CLI token shown after **Authorize**.
+CLI v8.0.0 removes the legacy `--otp-pair` 6-digit pairing flow, so the terminal never asks for a
+pairing code during browser sign-in.
 
 See [Commands reference](reference/commands.md#mm-login) for flags and alternate flows.
 
