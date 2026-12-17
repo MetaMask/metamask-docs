@@ -67,7 +67,7 @@ Run `mm wallet trading-mode get` to check whether the change was applied.
 
 :::caution
 
-In CLI v7.2.0, the usage line in `mm wallet trading-mode set --help` and the hint after `mm init`
+In CLI v7.2.0 and later, the usage line in `mm wallet trading-mode set --help` and the hint after `mm init`
 show `mm mode set`.
 That command doesn't exist.
 Use `mm wallet trading-mode set`.

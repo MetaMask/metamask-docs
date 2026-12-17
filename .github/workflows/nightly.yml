@@ -13,7 +13,9 @@ concurrency:
 jobs:
   linkCheckMdx:
     name: Run link check on .mdx files
-    runs-on: ubuntu-latest
+    # Pinned: the shared docs-link-check action only applies its Chrome sandbox fix on exactly
+    # Ubuntu 24.04, and linkspector's headless Chrome fails on newer runners such as ubuntu-26.04.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -28,7 +30,9 @@ jobs:
     needs: linkCheckMdx
     name: Run link check on .md files
     if: always()
-    runs-on: ubuntu-latest
+    # Pinned: the shared docs-link-check action only applies its Chrome sandbox fix on exactly
+    # Ubuntu 24.04, and linkspector's headless Chrome fails on newer runners such as ubuntu-26.04.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

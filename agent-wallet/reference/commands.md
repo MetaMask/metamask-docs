@@ -78,8 +78,8 @@ Policy is not included in `mm init show` output.
 Sign in to MetaMask Agent Wallet.
 
 ```bash
-mm login [qr | browser] [--token <token>] [--no-wait] [--otp-pair]
-mm login browser [--no-wait] [--otp-pair]
+mm login [qr | browser] [--token <token>] [--no-wait]
+mm login browser [--no-wait]
 mm login qr
 ```
 
@@ -89,7 +89,7 @@ Choosing **Dashboard (browser)** is equivalent to `mm login browser`.
 ### Browser sign-in (`mm login browser`)
 
 Use for Google or email sign-in through the MetaMask dashboard at
-`https://developer.metamask.io/agentic/login`.
+`https://developer.metamask.com/agentic/login`.
 
 1. Opens the dashboard in your browser.
 2. Completes Google or email authentication (email sign-in includes a browser email verification
@@ -103,7 +103,10 @@ For non-interactive or CI flows, use `mm login browser --no-wait` to print the s
 complete login with `mm login --token "<cliToken:cliRefreshToken>"` after the user authorizes in the
 browser.
 
-Use `--otp-pair` for the legacy 6-digit pairing-code flow instead of the default CLI token paste.
+:::note
+CLI v8.0.0 removes the `--otp-pair` flag and the legacy 6-digit pairing-code flow.
+Browser sign-in always uses the CLI token paste flow, or `--no-wait` with `mm login --token`.
+:::
 
 ### MetaMask Mobile QR (`mm login qr`)
 
@@ -126,14 +129,13 @@ See [Switch modes and wallets](../switch-modes-and-wallets.md#change-your-sign-i
 
 :::
 
-| Flag         | Required | Description                                                                                                                                            |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--token`    | No       | Pre-minted token as `cliToken:cliRefreshToken`. Environment variable: `MM_CLI_TOKEN`                                                                   |
-| `--timeout`  | No       | Seconds to wait for the QR or browser callback                                                                                                         |
-| `--no-wait`  | No       | Print sign-in URL and exit. Use with `browser` in headless mode. Not supported with QR                                                                 |
-| `--otp-pair` | No       | Use legacy 6-digit OTP pairing instead of the default CLI token paste flow. Browser sign-in only, and cannot be combined with `--no-wait` or `--token` |
+| Flag        | Required | Description                                                                            |
+| ----------- | -------- | -------------------------------------------------------------------------------------- |
+| `--token`   | No       | Pre-minted token as `cliToken:cliRefreshToken`. Environment variable: `MM_CLI_TOKEN`   |
+| `--timeout` | No       | Seconds to wait for QR pairing. Applies to QR sign-in only                             |
+| `--no-wait` | No       | Print sign-in URL and exit. Use with `browser` in headless mode. Not supported with QR |
 
-Common sign-in errors: `PAIRING_EXPIRED`, `INVALID_OTP`, `MWP_TIMEOUT`, and `MWP_CANCELLED`.
+Common sign-in errors: `PAIRING_EXPIRED`, `MWP_TIMEOUT`, and `MWP_CANCELLED`.
 Re-run `mm login browser` or `mm login qr` and complete the flow before the session expires.
 
 After you sign in successfully in server-wallet mode, the CLI syncs the existing server wallets for
@@ -267,7 +269,7 @@ With `--no-wait`, or if the wait ends first, it returns `status: pending_approva
 The 2FA approval is the only confirmation. The terminal shows no separate prompt.
 See [Approve requests](../approve-requests.md) for where the approval appears.
 
-In CLI v7.2.0, the usage line in this command's `--help` output shows `mm mode set`.
+In CLI v7.2.0 and later, the usage line in this command's `--help` output shows `mm mode set`.
 That command doesn't exist. Use `mm wallet trading-mode set`.
 
 ### `mm wallet policy get`
@@ -458,37 +460,96 @@ Use `--dex <name>` to scope a HIP-3 DEX, or `--all-dexes` (balance and positions
 aggregate across DEXs.
 
 Perps commands do not use `--wait`.
-`--yes` skips the confirmation prompt on `open`, `close`, `modify`, and `cancel`.
+`--yes` skips the confirmation prompt on `open`, `close`, `modify`, `cancel`, `twap`, `twap cancel`,
+`vault deposit`, `vault withdraw`, and `account mode set`.
 Deposit, withdraw, and transfer accept `--yes` but do not prompt, so it has no effect there.
 
-| Command                | Usage summary                                                                                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mm perps list-venues` | List supported venues                                                                                                                                          |
-| `mm perps dexs`        | `[--venue <venue>] [--network <network>]`: list HIP-3 DEX identifiers                                                                                          |
-| `mm perps markets`     | `[--venue <venue>] [--symbol <symbol>] [--symbols <list>] [--dex <dex>] [--network <network>]`                                                                 |
-| `mm perps balance`     | `[--venue <venue>] [--dex <dex>] [--all-dexes] [--network <network>]`                                                                                          |
-| `mm perps positions`   | `[--venue <venue>] [--dex <dex>] [--all-dexes] [--network <network>]`                                                                                          |
-| `mm perps orders`      | `[--venue <venue>] [--dex <dex>] [--network <network>]`                                                                                                        |
-| `mm perps quote`       | `--symbol <symbol> --side long\|short --size <size> --leverage <n> [--type market\|limit] [--limit-px <price>]`                                                |
-| `mm perps open`        | `--symbol <symbol> --side long\|short --size <size> --leverage <n> [--type market\|limit] [--limit-px <price>] [--max-slippage-bps <bps>] [--dry-run] [--yes]` |
-| `mm perps close`       | `[--symbol <symbol>] [--size <size>] [--all] [--max-slippage-bps <bps>] [--dry-run] [--yes]`                                                                   |
-| `mm perps modify`      | `--symbol <symbol> [--leverage <n>] [--tp <price>] [--sl <price>] [--dry-run] [--yes]`                                                                         |
-| `mm perps cancel`      | `--order-id <id> [--symbol <symbol>] [--dry-run] [--yes]`                                                                                                      |
-| `mm perps deposit`     | `--amount <amount> [--asset <asset>] [--source-chain-id <chain>] [--dry-run] [--yes]`                                                                          |
-| `mm perps withdraw`    | `--amount <amount> [--asset <asset>] [--destination <address>] [--include-spot] [--dry-run] [--yes]`                                                           |
-| `mm perps transfer`    | `--amount <amount> --direction spot-to-perp\|perp-to-spot [--asset <asset>] [--dry-run]`                                                                       |
+### Account and market data
+
+| Command                     | Usage summary                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `mm perps list-venues`      | List supported venues                                                                                                     |
+| `mm perps dexs`             | `[--venue <venue>] [--network <network>]`: list HIP-3 DEX identifiers                                                     |
+| `mm perps markets`          | `[--venue <venue>] [--symbol <symbol>] [--symbols <list>] [--dex <dex>] [--margin isolated\|cross] [--network <network>]` |
+| `mm perps balance`          | `[--venue <venue>] [--dex <dex>] [--all-dexes] [--vault <address>] [--network <network>]`                                 |
+| `mm perps positions`        | `[--venue <venue>] [--dex <dex>] [--all-dexes] [--vault <address>] [--funding] [--network <network>]`                     |
+| `mm perps orders`           | `[--venue <venue>] [--dex <dex>] [--vault <address>] [--network <network>]`                                               |
+| `mm perps funding`          | `[--venue <venue>] [--symbol <symbol>] [--start-time <ms>] [--end-time <ms>] [--network <network>]`                       |
+| `mm perps funding-rates`    | `--symbol <symbol> --window 1h\|8h\|1d [--venue <venue>] [--network <network>]`                                           |
+| `mm perps account mode get` | `[--venue <venue>] [--network <network>]`: show the Hyperliquid account abstraction mode                                  |
+| `mm perps account mode set` | `--mode standard\|unified [--venue <venue>] [--network <network>] [--yes]`                                                |
+
+### Orders and positions
+
+| Command                | Usage summary                                                                                                                                                                                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mm perps quote`       | `--symbol <symbol> --side long\|short --size <size> --leverage <n> [--type market\|limit] [--limit-px <price>] [--tif gtc\|ioc\|alo]`                                                                                                               |
+| `mm perps open`        | `--symbol <symbol> --side long\|short --size <size> --leverage <n> [--margin cross\|isolated] [--type market\|limit] [--limit-px <price>] [--tif gtc\|ioc\|alo] [--max-slippage-bps <bps>] [--reduce-only] [--vault <address>] [--dry-run] [--yes]` |
+| `mm perps close`       | `[--symbol <symbol>] [--size <size>] [--all] [--max-slippage-bps <bps>] [--vault <address>] [--dry-run] [--yes]`                                                                                                                                    |
+| `mm perps modify`      | `--symbol <symbol> [--leverage <n>] [--margin cross\|isolated] [--tp <price>] [--sl <price>] [--isolated-margin <usdc>] [--vault <address>] [--dry-run] [--yes]`                                                                                    |
+| `mm perps cancel`      | `--order-id <id> [--symbol <symbol>] [--vault <address>] [--dry-run] [--yes]`                                                                                                                                                                       |
+| `mm perps twap`        | `--symbol <symbol> --side long\|short --size <size> --minutes <n> [--randomize] [--reduce-only] [--vault <address>] [--dry-run] [--yes]`                                                                                                            |
+| `mm perps twap cancel` | `--symbol <symbol> --twap-id <id> [--vault <address>] [--dry-run] [--yes]`                                                                                                                                                                          |
+| `mm perps twap list`   | `[--venue <venue>] [--vault <address>] [--network <network>]`: list active TWAP orders                                                                                                                                                              |
+
+### Funds and vaults
+
+| Command                   | Usage summary                                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `mm perps deposit`        | `--amount <amount> [--asset <asset>] [--source-chain-id <chain>] [--dry-run] [--yes]`                |
+| `mm perps withdraw`       | `--amount <amount> [--asset <asset>] [--destination <address>] [--include-spot] [--dry-run] [--yes]` |
+| `mm perps transfer`       | `--amount <amount> --direction spot-to-perp\|perp-to-spot [--asset <asset>] [--dry-run]`             |
+| `mm perps vault list`     | `[--venue <venue>] [--network <network>]`: list vault equities for the connected wallet              |
+| `mm perps vault info`     | `--vault <address> [--venue <venue>] [--network <network>]`: show metadata for a Hyperliquid vault   |
+| `mm perps vault deposit`  | `--vault <address> --amount <amount> [--venue <venue>] [--network <network>] [--dry-run] [--yes]`    |
+| `mm perps vault withdraw` | `--vault <address> --amount <amount> [--venue <venue>] [--network <network>] [--dry-run] [--yes]`    |
 
 Notes on individual flags:
 
 - `--limit-px` is required when `--type` is `limit`.
+- `--tif` sets Hyperliquid time-in-force: `gtc`, `ioc`, or `alo`.
+  When omitted, limit orders default to `gtc` and market orders default to `ioc`.
+  `gtc` and `alo` require `--type limit` and `--limit-px`.
+  Invalid combinations return `INVALID_TIF`.
+- `--margin` on `open` sets cross or isolated margin for the position.
+  When omitted, the market's default margin mode applies.
+  Isolated-only markets reject `--margin cross`.
+  The confirmation prompt shows `[cross]` or `[isolated]`.
+- `--margin` on `markets` filters to isolated-only markets (`isolated`) or cross-capable markets
+  (`cross`).
+- `mm perps positions` output can include a `marginMode` field (`cross` or `isolated`) on each
+  position.
+  `--funding` adds the current market funding rate for open positions.
+- `--reduce-only` submits an order that can only reduce or close an existing position.
+  Venue rejections return `REDUCE_ONLY_REJECTED`.
 - `mm perps close` requires `--symbol` unless you pass `--all`. `--size` performs a partial close
   and cannot be combined with `--all`.
-- `mm perps modify` requires at least one of `--leverage`, `--tp`, or `--sl`.
+- `mm perps modify` requires at least one of `--leverage`, `--tp`, `--sl`, or `--isolated-margin`.
+  `--margin` requires `--leverage`.
+  `--isolated-margin` takes a signed USDC amount to add (`100`) or remove (`-50`) isolated
+  collateral.
 - `mm perps cancel --symbol` is optional and skips an open-order lookup.
+- `--minutes` on `mm perps twap` is a whole number from 5 to 1440 (24 hours); other values return
+  `INVALID_DURATION`.
+  `--randomize` randomizes slice timing instead of spacing slices evenly.
+- `--twap-id` on `mm perps twap cancel` must be a positive integer; other values return
+  `INVALID_TWAP_ID`.
+  Get the ID from `mm perps twap list`.
+- `--vault <address>` on `open`, `close`, `modify`, `cancel`, `twap`, `twap cancel`, `twap list`,
+  `positions`, `orders`, and `balance` trades or reads on behalf of a Hyperliquid vault.
+  The CLI does not support creating vaults.
+- `mm perps account mode set` switches the entire Hyperliquid account between `standard` and
+  `unified` account abstraction, which changes how spot and perp balances are pooled.
+  Setting the current mode returns `ALREADY_SET_ACCOUNT_MODE`.
+- `--start-time` and `--end-time` on `mm perps funding` are Unix timestamps in milliseconds.
+  The window defaults to the 30 days ending now.
+- `--symbol` on `mm perps funding-rates` uses the prefixed symbol for HIP-3 markets (for example,
+  `xyz:XYZ100`).
 - `--source-chain-id` accepts a decimal chain ID or CAIP-2 ID. It defaults to Arbitrum
   (`eip155:42161` on mainnet, `eip155:421614` on testnet).
 - `--asset` defaults to `USDC` on deposit, withdraw, and transfer.
 - `--dry-run` validates and previews without signing or submitting.
+  On `mm perps twap`, the preview includes the venue, symbol, size, notional, and minutes.
 
 <!-- vale on -->
 
@@ -598,6 +659,9 @@ mm decode <0x-calldata>
 | Flag        | Required | Description                            |
 | ----------- | -------- | -------------------------------------- |
 | `--payload` | Yes      | Hex-encoded calldata (also positional) |
+
+Invalid calldata or a decode failure returns `DECODE_FAILED` with the underlying message.
+Pass `--payload` as hex-encoded EVM calldata with a `0x` prefix and at least 4 bytes.
 
 ## `mm price`
 
