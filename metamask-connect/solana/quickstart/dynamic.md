@@ -18,176 +18,98 @@ keywords:
 unlisted: true
 ---
 
-:::info Heads up
-You've landed on a guide that still uses the MetaMask legacy SDK (`@metamask/sdk`).
-The MetaMask Connect integration for this library is coming soon. Once ready, it will be linked
-from the sidebar navigation. In the meantime, this guide is still valid if you're using
-MetaMask SDK.
+:::info Legacy integration
+
+The legacy MetaMask SDK (`@metamask/sdk`) provides an Ethereum provider.
+The original Dynamic template uses Ethereum connectors and Wagmi.
+For a direct MetaMask connection on Solana, use [MetaMask Connect Solana](../index.mdx).
+
+The example below uses Dynamic's legacy v5 React SDK to discover and connect compatible
+Solana wallets. Dynamic's MetaMask Solana connector uses MetaMask Connect Solana under the hood.
+For new Dynamic integrations, see the [Dynamic JavaScript SDK migration guide](https://www.dynamic.xyz/docs/javascript/migrating-from-react/overview).
+
 :::
 
 # Connect to Solana using Dynamic SDK
 
-This quickstart gets you up and running with MetaMask SDK inside [Dynamic SDK](https://docs.dynamic.xyz/introduction/welcome).
-Dynamic handles wallet discovery and connection UI, and MetaMask SDK adds reliable cross-platform support for MetaMask.
-[Download the template](#set-up-using-a-template) to start quickly, or [set up manually](#set-up-manually) in an existing project.
-
-<!-- <p align="center">
-  <a href="https://metamask-dynamic-demo.vercel.app/" target="_blank">
-    <img src={require("../_assets/quickstart-dynamic.png").default} alt="MetaMask Connect Solana with Dynamic SDK multi-wallet interface" width="600px" class="appScreen" />
-  </a>
-</p> -->
+Use Dynamic's wallet picker to connect a Solana wallet and submit a transfer.
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) version 19 or later installed.
-- A package manager installed, such as [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm), [Yarn](https://yarnpkg.com/), [pnpm](https://pnpm.io/installation), or [bun](https://bun.sh/).
-- [MetaMask](https://metamask.io/) installed in your browser or on mobile.
-- A [Dynamic Environment ID](https://app.dynamic.xyz/).
+- A [Next.js App Router project](https://nextjs.org/docs/app/getting-started/installation) with TypeScript.
+- A [Dynamic environment ID](https://app.dynamic.xyz/) with Solana wallets enabled.
+- A Solana wallet and a Dynamic environment configured for Solana devnet to try the transfer.
 
 ## Set up using a template
 
-1. Download the [MetaMask SDK + Dynamic SDK template](https://github.com/MetaMask/metamask-sdk-examples/tree/main/partners/dynamic):
-
-   ```bash
-   npx degit MetaMask/metamask-sdk-examples/partners/dynamic metamask-dynamic
-   ```
-
-2. Navigate into the repository:
-
-   ```bash
-   cd metamask-dynamic
-   ```
-
-    <details>
-    <summary>Degit vs. Git clone</summary>
-    <div>
-
-   `degit` is a tool that enables cloning only the directory structure from a GitHub repository, without retrieving the entire repository.
-
-   Alternatively, use `git clone` to download the entire repository.
-   Clone the MetaMask SDK examples repository and navigate into the `partners/dynamic` directory:
-
-   ```bash
-   git clone https://github.com/MetaMask/metamask-sdk-examples
-   cd metamask-sdk-examples/partners/dynamic
-   ```
-
-    </div>
-    </details>
-
-3. Install dependencies:
-
-   ```bash
-   pnpm install
-   ```
-
-4. Create a `.env.local` file:
-
-   ```bash
-   touch .env.local
-   ```
-
-5. In `.env.local`, add a `NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID` environment variable, replacing `<YOUR-ENVIRONMENT-ID>` with your Dynamic Environment ID:
-
-   ```text title=".env.local"
-   NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID=<YOUR-ENVIRONMENT-ID>
-   ```
-
-6. Run the project:
-
-   ```bash
-   pnpm dev
-   ```
-
-You've successfully set up MetaMask SDK and Dynamic SDK.
-See how to [use the combined SDKs](#usage).
+The [MetaMask SDK and Dynamic template](https://github.com/MetaMask/metamask-sdk-examples/tree/main/partners/dynamic)
+demonstrates the legacy Ethereum integration. For Solana, use the manual setup below.
 
 ## Set up manually
 
 ### 1. Install dependencies
 
-Install Dynamic SDK with the Solana extension and Solana web3.js:
-
 ```bash npm2yarn
-npm install @dynamic-labs/client @dynamic-labs/solana-extension @solana/web3.js
+npm install @dynamic-labs/sdk-react-core@5.28.0 @dynamic-labs/solana@5.28.0 @solana/web3.js@1.98.1
 ```
 
-### 2. Create the Dynamic client
+Use the listed `@solana/web3.js` version to match the transaction types expected by the Dynamic signer.
 
-Create a Dynamic client extended with Solana support in `lib/dynamic.ts`:
+### 2. Set up environment variables
 
-```typescript title="lib/dynamic.ts"
-import { createClient } from '@dynamic-labs/client'
-import { SolanaExtension } from '@dynamic-labs/solana-extension'
-
-export const dynamicClient = createClient({
-  environmentId: process.env.NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID!,
-}).extend(SolanaExtension())
-```
-
-### 3. Set up environment variables
-
-Create a `.env.local` file.
-In `.env.local`, add a `NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID` environment variable, replacing `<YOUR-ENVIRONMENT-ID>` with your Dynamic Environment ID:
+In `.env.local`, set your Dynamic environment ID and a recipient's Solana devnet public address.
 
 ```text title=".env.local"
 NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID=<YOUR-ENVIRONMENT-ID>
+NEXT_PUBLIC_SOLANA_RECIPIENT=<RECIPIENT-PUBLIC-ADDRESS>
 ```
 
-Test your dapp by running `pnpm run dev`.
+### 3. Configure the React provider
+
+Wrap the app content in `DynamicContextProvider` and register `SolanaWalletConnectors`.
+
+```tsx title="app/providers.tsx"
+'use client'
+
+import { DynamicContextProvider } from '@dynamic-labs/sdk-react-core'
+import { SolanaWalletConnectors } from '@dynamic-labs/solana'
+import type { ReactNode } from 'react'
+
+export function Providers({ children }: { children: ReactNode }) {
+  const environmentId = process.env.NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID
+
+  if (!environmentId) {
+    throw new Error('Set NEXT_PUBLIC_DYNAMIC_ENVIRONMENT_ID')
+  }
+
+  return (
+    <DynamicContextProvider
+      settings={{ environmentId, walletConnectors: [SolanaWalletConnectors] }}>
+      {children}
+    </DynamicContextProvider>
+  )
+}
+```
+
+Import `Providers` from `./providers` in `app/layout.tsx` and wrap `{children}` with it inside
+the `<body>` element.
 
 ## Usage
 
-### Connect wallet
+Add the following page, then run `npm run dev`.
+Select MetaMask or another compatible Solana wallet in the Dynamic widget.
+The page uses `useDynamicContext` to read the primary wallet and
+`isSolanaWallet` to check that it supports Solana.
 
-Use the Dynamic Widget in your components:
+The transfer uses the connected wallet's network and signer.
+Select Solana devnet before testing. For MetaMask devnet testing, use the browser extension.
+The signer returns a transaction signature after submission.
 
-```typescript
-"use client";
+```tsx title="app/page.tsx"
+'use client'
 
-import { DynamicWidget } from "@dynamic-labs/sdk-react-core";
-
-export const Navbar = () => {
-  return (
-    <nav>
-      <DynamicWidget />
-    </nav>
-  );
-};
-```
-
-### Check wallet status
-
-Use the Dynamic client to check the primary wallet:
-
-```typescript
-"use client";
-
-import { dynamicClient } from '@/lib/dynamic'
-
-export const WalletStatus = () => {
-  const wallet = dynamicClient.wallets.primary
-
-  return (
-    <div>
-      {wallet ? (
-        <p>Connected: {wallet.address}</p>
-      ) : (
-        <p>Not connected</p>
-      )}
-    </div>
-  );
-};
-```
-
-### Send a SOL transfer
-
-Use the Solana extension's `getConnection` and `getSigner` methods to build and send a transaction:
-
-```typescript
-"use client";
-
-import { dynamicClient } from '@/lib/dynamic'
+import { DynamicWidget, useDynamicContext } from '@dynamic-labs/sdk-react-core'
+import { isSolanaWallet } from '@dynamic-labs/solana'
 import {
   LAMPORTS_PER_SOL,
   PublicKey,
@@ -195,72 +117,63 @@ import {
   TransactionMessage,
   VersionedTransaction,
 } from '@solana/web3.js'
+import { useState } from 'react'
 
-export const SendSol = () => {
-  const send = async () => {
-    const wallet = dynamicClient.wallets.primary
-    if (!wallet) return
+export default function Page() {
+  const { primaryWallet } = useDynamicContext()
+  const wallet = primaryWallet && isSolanaWallet(primaryWallet) ? primaryWallet : undefined
+  const [status, setStatus] = useState('')
+  const [sending, setSending] = useState(false)
 
-    const connection = dynamicClient.solana.getConnection({
-      commitment: 'singleGossip',
-    })
-    const signer = dynamicClient.solana.getSigner({ wallet })
+  async function sendSol() {
+    const recipient = process.env.NEXT_PUBLIC_SOLANA_RECIPIENT
+    if (!wallet || sending) return
+    if (!recipient) {
+      setStatus('Set NEXT_PUBLIC_SOLANA_RECIPIENT')
+      return
+    }
 
-    const { blockhash } = await connection.getLatestBlockhash()
-    const fromKey = new PublicKey(wallet.address)
-    const toKey = new PublicKey('DESTINATION_PUBLIC_KEY')
+    setSending(true)
+    setStatus('')
+    try {
+      const from = new PublicKey(wallet.address)
+      const to = new PublicKey(recipient)
+      const connection = await wallet.getConnection()
+      const { blockhash } = await connection.getLatestBlockhash('confirmed')
+      const message = new TransactionMessage({
+        payerKey: from,
+        recentBlockhash: blockhash,
+        instructions: [
+          SystemProgram.transfer({
+            fromPubkey: from,
+            toPubkey: to,
+            lamports: 0.01 * LAMPORTS_PER_SOL,
+          }),
+        ],
+      }).compileToV0Message()
 
-    const instructions = [
-      SystemProgram.transfer({
-        fromPubkey: fromKey,
-        toPubkey: toKey,
-        lamports: 0.01 * LAMPORTS_PER_SOL,
-      }),
-    ]
-
-    const messageV0 = new TransactionMessage({
-      payerKey: fromKey,
-      recentBlockhash: blockhash,
-      instructions,
-    }).compileToV0Message()
-
-    const transaction = new VersionedTransaction(messageV0)
-    const { signature } = await signer.signAndSendTransaction(transaction)
-    console.log('Transaction signature:', signature)
+      const signer = await wallet.getSigner()
+      const { signature } = await signer.signAndSendTransaction(new VersionedTransaction(message))
+      setStatus(`Submitted: ${signature}`)
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Transaction failed')
+    } finally {
+      setSending(false)
+    }
   }
 
-  return <button onClick={send}>Send 0.01 SOL</button>
-};
+  return (
+    <main>
+      <DynamicWidget />
+      <p>{wallet ? `Connected: ${wallet.address}` : 'Connect a Solana wallet'}</p>
+      <button type="button" disabled={!wallet || sending} onClick={sendSol}>
+        Send 0.01 SOL
+      </button>
+      <p role="status">{status}</p>
+    </main>
+  )
+}
 ```
-
-## Production readiness
-
-Before deploying your project to production:
-
-1. Update your `next.config.ts` with production domains.
-2. Set up proper environment variables.
-3. Configure your Dynamic SDK environment ID.
-4. Ensure MetaMask SDK is properly initialized.
-
-## Troubleshooting
-
-Common issues and solutions include:
-
-- **SDK initialization error:**
-  - Ensure MetaMask is installed.
-  - Check environment variables.
-  - Verify network connectivity.
-- **TypeScript errors:**
-  - Update type definitions.
-  - Check SDK versions compatibility.
-- **Mobile experience issues:**
-  - Test on actual mobile devices.
-  - Verify redirect URLs.
-  - Check MetaMask mobile app installation.
-
-## Live example
-
-<iframe className="mt-6" width="100%" height="600px" frameBorder="0" src="https://stackblitz.com/github/MetaMask/metamask-sdk-examples/tree/main/partners/dynamic?ctl=1&embed=1&file=app%2Fproviders.tsx&hideNavigation=1"></iframe>
 
 ## Next steps
 
